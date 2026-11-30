@@ -15,7 +15,7 @@ export const legalPublication = Object.freeze({
   privacy: Object.freeze({
     version: '1.0',
     path: '/legal/privacidad-1.0.txt',
-    sha256: 'abf245649048e8c50cd595d6aa90fc03271ed3f93a8b387727b44758ba0174d8',
+    sha256: 'eb08063879e74717010710f6d167c39d73ac127ece298e0da1c4317d68490e8f',
     dateLabel: '15 de noviembre de 2026',
   }),
   provider: Object.freeze({

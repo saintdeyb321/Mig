@@ -173,7 +173,7 @@ service cloud.firestore {
     function legalPublication() {
       // Approve both immutable texts together and pin their exact SHA-256 values.
       return { 'termsVersion': '1.1', 'termsSha256': '0f012fdb5bef0a04ec051701964852453b3cf62d804184840b03b86405dd4771',
-        'privacyVersion': '1.0', 'privacySha256': 'abf245649048e8c50cd595d6aa90fc03271ed3f93a8b387727b44758ba0174d8' };
+        'privacyVersion': '1.0', 'privacySha256': 'eb08063879e74717010710f6d167c39d73ac127ece298e0da1c4317d68490e8f' };
     }
 
     function legalEvidencePath(userId, id) {
