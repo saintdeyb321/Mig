@@ -5,7 +5,7 @@
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json",
     "predeploy": [
-      "node scripts/release.mjs guard"
+      "node scripts/release.mjs guard --env production --config firebase.json --scope firestore"
     ]
   },
   "emulators": {
@@ -68,7 +68,7 @@
       }
     ],
     "predeploy": [
-      "node scripts/release.mjs guard"
+      "node scripts/release.mjs guard --env production --config firebase.json --scope hosting"
     ]
   }
 }

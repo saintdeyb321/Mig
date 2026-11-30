@@ -10,6 +10,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const sha = value => createHash('sha256').update(value).digest('hex');
 const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 const json = async path => JSON.parse(await readFile(resolve(root, path), 'utf8'));
+const predeploy = (action, name, filename, scope) =>
+  [`node scripts/release.mjs ${action} --env ${name} --config ${filename}${scope ? ' --scope ' + scope : ''}`];
+const firebaseCli = 'node_modules/firebase-tools/lib/bin/firebase.js';
 export function sourceFileHash(bytes) {
   // CI uses LF on Linux; a clean Windows checkout commonly uses CRLF.
   const value = bytes.toString('utf8');
@@ -35,7 +38,7 @@ export function releaseConfig(base, profile, appCheck = false) {
   const result = { firestore: { database: '(default)', rules: base.firestore.rules, indexes: base.firestore.indexes },
     hosting: { public: base.hosting.public, ignore: base.hosting.ignore, rewrites: [{ source: '**', destination: '/index.html' }] } };
   if (profile.emulator) result.emulators = { auth: { host: '127.0.0.1', port: 9099 }, firestore: { host: '127.0.0.1', port: 8080 }, ui: { enabled: false }, singleProjectMode: true };
-  for (const resource of ['firestore', 'hosting']) result[resource].predeploy = [`node scripts/release.mjs guard --env ${profile.name} --config firebase.${profile.name}.generated.json`];
+  for (const resource of ['firestore', 'hosting']) result[resource].predeploy = predeploy('guard', profile.name, `firebase.${profile.name}.generated.json`, resource);
   result.hosting.site = profile.emulator ? profile.projectId : profile.hostingSite;
   result.hosting.headers = [{ source: '**', headers: hostingHeaders(profile, { appCheck }) }];
   return result;
@@ -48,7 +51,7 @@ export function assertSparkConfig(config, profile) {
     || Object.keys(config.firestore).some(key => !['database', 'rules', 'indexes', 'predeploy'].includes(key))
     || Object.keys(config.hosting).some(key => !['public', 'ignore', 'rewrites', 'site', 'headers', 'predeploy'].includes(key))) throw new Error('Recursos o rutas fuera del release estático Spark.');
   if (!profile.emulator && /127\.0\.0\.1|localhost|cloudfunctions\.net|firebasestorage|storage\.googleapis/.test(JSON.stringify(config))) throw new Error('El release contiene endpoints ajenos a Spark producción.');
-  for (const resource of ['firestore', 'hosting']) if (JSON.stringify(config[resource].predeploy) !== JSON.stringify([`node scripts/release.mjs guard --env ${profile.name} --config firebase.${profile.name}.generated.json`])) throw new Error('Falta la guarda de publicación Spark.');
+  for (const resource of ['firestore', 'hosting']) if (JSON.stringify(config[resource].predeploy) !== JSON.stringify(predeploy('guard', profile.name, `firebase.${profile.name}.generated.json`, resource))) throw new Error('Falta la guarda de publicación Spark.');
   if (JSON.stringify(config.hosting.headers) !== JSON.stringify([{ source: '**', headers: hostingHeaders(profile, { appCheck: JSON.stringify(config.hosting.headers).includes('recaptcha') }) }])) throw new Error('CSP/headers de release inesperados.');
 }
 async function archivePolicy(profile, commit) {
@@ -102,7 +105,7 @@ export function assertPolicyRollback({ config, policy, receipt, acknowledgement,
     || acknowledgement !== `${profile.projectId}/(default)/${policy.policyHash}` || receipt.policyHash !== policy.policyHash
     || Object.keys(config).join() !== 'firestore' || config.firestore.database !== '(default)' || config.firestore.rules !== policy.rules
     || Object.keys(config.firestore).some(key => !['database', 'rules', 'predeploy'].includes(key))
-    || JSON.stringify(config.firestore.predeploy) !== JSON.stringify([`node scripts/release.mjs guard-rollback --env ${profile.name} --config ${filename}`])) throw new Error('Rollback Rules requiere revisión y autorización exacta del hash; no incluye índices ni datos.');
+    || JSON.stringify(config.firestore.predeploy) !== JSON.stringify(predeploy('guard-rollback', profile.name, filename))) throw new Error('Rollback Rules requiere revisión y autorización exacta del hash; no incluye índices ni datos.');
 }
 export function assertSmokeTarget(url, profile) {
   const target = new URL(url);
@@ -113,28 +116,43 @@ export function releasePlan(profile, commit) {
   if (profile.emulator) throw new Error('Un proyecto demo no tiene plan de publicación.');
   const tag = commit.slice(0, 12), project = profile.projectId, site = profile.hostingSite, filename = `firebase.${profile.name}.generated.json`;
   return [
-    `npx --no-install firebase hosting:clone ${site}:live ${site}:rollback-${tag} --project ${project}`,
-    `npx --no-install firebase deploy --only "firestore:rules,firestore:indexes" --project ${project} --config ${filename}`,
-    `npx --no-install firebase deploy --only hosting --project ${project} --config ${filename}`,
-    `npx --no-install firebase hosting:clone ${site}:rollback-${tag} ${site}:live --project ${project}`,
+    `node ${firebaseCli} hosting:clone ${site}:live ${site}:rollback-${tag} --project ${project}`,
+    `node ${firebaseCli} deploy --only "firestore:rules,firestore:indexes" --project ${project} --config ${filename}`,
+    `node ${firebaseCli} deploy --only hosting --project ${project} --config ${filename}`,
+    `node ${firebaseCli} hosting:clone ${site}:rollback-${tag} ${site}:live --project ${project}`,
   ];
 }
 async function run(args) {
   const [action, ...flags] = args;
   const option = name => { const index = flags.indexOf('--' + name); return index < 0 ? undefined : flags[index + 1]; };
-  if (!['check', 'build', 'prepare', 'plan', 'guard', 'attest', 'smoke', 'record-published-rules', 'rollback-plan', 'guard-rollback'].includes(action)) throw new Error('Acción no admitida. Este script nunca ejecuta deploy, rollback, migraciones ni purgas.');
+  if (!['check', 'build', 'prepare', 'plan', 'guard', 'attest', 'smoke', 'record-published-rules', 'rollback-plan', 'guard-rollback', 'deploy-hosting'].includes(action)) throw new Error('Acción de release no admitida.');
   if (process.env.GOOGLE_APPLICATION_CREDENTIALS) throw new Error('Este procedimiento no admite cuentas de servicio.');
   const name = option('env') || process.env.MIGAPOS_RELEASE_ENV;
   if (!['production', 'emulator', 'staging'].includes(name)) throw new Error('Selecciona explícitamente --env production|emulator|staging.');
+  if (action === 'guard' && option('config') === 'firebase.json') {
+    throw new Error('firebase.json base no permite deploy. Usa release:build y la configuración generada.');
+  }
   if (action === 'plan') {
     console.log('Solo comandos para revisión manual (sin ejecución):\n' + releasePlan(environmentFor(name), git(['rev-parse', 'HEAD'])).join('\n'));
-    console.log('Requiere build/CI del mismo commit, MIGAPOS_ALLOW_RELEASE=migapos/migapos-peru y MIGAPOS_REVIEWED_INDEXES=migapos/(default)/SHA256_INDICES tras revisar el conjunto activo. Guardar Rules actualmente publicadas desde Console con record-published-rules antes de sustituirlas y seleccionar su SHA-256 en MIGAPOS_PREVIOUS_RULES. Los archivos de Git no prueban publicación. Hosting rollback no revierte Rules, índices ni documentos. Rules: rollback-plan --published-policy SHA256_COPIA_PUBLICADA, revisión y autorización separadas.'); return;
+    console.log('Hosting y Firestore requieren build/CI del mismo commit y MIGAPOS_ALLOW_RELEASE=migapos/migapos-peru. Para Firestore, revisar el conjunto de índices activo y definir MIGAPOS_REVIEWED_INDEXES=migapos/(default)/SHA256_INDICES. Guardar las Rules publicadas desde Console con record-published-rules y definir su SHA-256 en MIGAPOS_PREVIOUS_RULES. Rules: rollback-plan --published-policy SHA256_COPIA_PUBLICADA, revisión y autorización separadas.'); return;
   }
   const env = { ...loadEnv(name, resolve(root, 'frontend'), 'VITE_'), ...Object.fromEntries(Object.entries(process.env).filter(([key]) => key.startsWith('VITE_'))) };
   const profile = validateWebEnvironment(env, name);
   const publicEnvHash = sha(JSON.stringify(Object.fromEntries(Object.entries({ ...env, VITE_APP_ENV: name }).sort(([a], [b]) => a.localeCompare(b)))));
   const base = await json('firebase.json');
   if (action === 'check') { console.log(`Configuración ${name} válida: ${profile.projectId}; ${profile.hostingSite || 'emuladores locales'}.`); return; }
+  const filename = `firebase.${name}.generated.json`;
+  if (action === 'deploy-hosting') {
+    if (name !== 'production' || flags.length !== 2 || flags[0] !== '--env' || profile.projectId !== 'migapos' || profile.hostingSite !== 'migapos-peru') {
+      throw new Error('Usa npm run release:hosting para publicar exclusivamente Hosting de migapos.');
+    }
+    assertSparkConfig(await json(filename), profile);
+    const result = spawnSync(process.execPath, [resolve(root, firebaseCli), 'deploy', '--only', 'hosting', '--project', profile.projectId,
+      '--config', filename, '--non-interactive'], { cwd: root, stdio: 'inherit', windowsHide: true });
+    if (result.error) throw result.error;
+    process.exitCode = result.status ?? 1;
+    return;
+  }
   if (action === 'smoke') {
     const url = assertSmokeTarget(option('url'), profile);
     for (const path of ['', 'manifest.webmanifest', 'sw.js']) {
@@ -150,18 +168,27 @@ async function run(args) {
     if (process.env.GITHUB_ACTIONS !== 'true' || process.env.GITHUB_REPOSITORY !== 'saintdeyb321/Mig' || process.env.GITHUB_SHA !== commit) throw new Error('La atestación solo se genera al final del job CI del mismo commit.');
     await writeFile(resolve(root, '.release/ci-verification.json'), JSON.stringify({ commit, fingerprint, result: 'passed', run: `https://github.com/saintdeyb321/Mig/actions/runs/${process.env.GITHUB_RUN_ID}` }, null, 2)); return;
   }
-  const filename = `firebase.${name}.generated.json`;
   if (action === 'guard' || action === 'guard-rollback') {
     const rollback = action === 'guard-rollback', expected = rollback ? `firebase.${name}.rollback.generated.json` : filename;
     if (option('config') !== expected) throw new Error('Usa la configuración generada; firebase.json base no permite deploy.');
-    const receipt = await json(`.release/${name}${rollback ? '-rollback' : ''}.json`), ci = await json('.release/ci-verification.json');
+    const scope = option('scope');
+    if (!rollback && !['hosting', 'firestore'].includes(scope)) throw new Error('La guarda requiere --scope hosting|firestore.');
+    const config = await json(expected);
+    if (!rollback) assertSparkConfig(config, profile);
+    const receipt = await json(`.release/${name}${rollback ? '-rollback' : ''}.json`).catch(error => {
+      if (error.code === 'ENOENT') throw new Error('Falta el comprobante del build de release. Ejecuta release:build para este entorno.');
+      throw error;
+    });
+    const ci = await json('.release/ci-verification.json').catch(error => {
+      if (error.code === 'ENOENT') throw new Error('Falta .release/ci-verification.json. Usa el artefacto CI aprobado del mismo commit.');
+      throw error;
+    });
     assertReleaseGuard({ profile, project: process.env.GCLOUD_PROJECT, acknowledgement: process.env.MIGAPOS_ALLOW_RELEASE,
       receipt, fingerprint, commit, configHash: sha(await readFile(resolve(root, expected))), publicEnvHash, artifactHash: await buildFingerprint(), ci });
     if (rollback) {
-      const policy = await readPublishedPolicy(receipt.publishedPolicy, profile), config = await json(expected);
+      const policy = await readPublishedPolicy(receipt.publishedPolicy, profile);
       assertPolicyRollback({ config, policy, receipt, acknowledgement: process.env.MIGAPOS_ALLOW_POLICY_ROLLBACK, profile });
-    } else {
-      assertSparkConfig(await json(expected), profile);
+    } else if (scope === 'firestore') {
       const policy = await readPolicy(commit, profile);
       if (receipt.policyHash !== policy.policyHash || policy.rulesHash !== sha(await readFile(resolve(root, 'firestore.rules')))
         || policy.indexesHash !== sha(await readFile(resolve(root, 'firestore.indexes.json')))) throw new Error('Política archivada no coincide con el build/código aprobado.');
@@ -189,13 +216,13 @@ async function run(args) {
     if (profile.emulator || profile.projectId !== 'migapos') throw new Error('Rollback solo se prepara para migapos.');
     if (option('snapshot')) throw new Error('Un archivo Git no es snapshot de producción. Registra la copia publicada de Console y usa --published-policy SHA256.');
     const policy = await readPublishedPolicy(option('published-policy'), profile), filename = `firebase.${name}.rollback.generated.json`;
-    const config = { firestore: { database: '(default)', rules: policy.rules, predeploy: [`node scripts/release.mjs guard-rollback --env ${name} --config ${filename}`] } };
+    const config = { firestore: { database: '(default)', rules: policy.rules, predeploy: predeploy('guard-rollback', name, filename) } };
     const serialized = JSON.stringify(config, null, 2) + '\n';
     await writeFile(resolve(root, filename), serialized);
     await writeFile(resolve(root, `.release/${name}-rollback.json`), JSON.stringify({ environment: name, projectId: profile.projectId, site: profile.hostingSite,
       fingerprint, commit, configHash: sha(serialized), publicEnvHash, artifactHash: await buildFingerprint(), indexHash: sha(await readFile(resolve(root, 'frontend/dist/index.html'))), publishedPolicy: policy.rulesHash, policyHash: policy.policyHash }, null, 2));
     console.log(`Preparado, NO ejecutado. Revisar diff con ${policy.rules}. Requiere MIGAPOS_ALLOW_RELEASE=migapos/migapos-peru y MIGAPOS_ALLOW_POLICY_ROLLBACK=migapos/(default)/${policy.policyHash}`);
-    console.log(`npx --no-install firebase deploy --only firestore:rules --project migapos --config ${filename}`); return;
+    console.log(`node ${firebaseCli} deploy --only firestore:rules --project migapos --config ${filename}`); return;
   }
   if (action === 'build' || action === 'prepare') {
     if (action === 'prepare' && !profile.emulator) throw new Error('prepare solo admite artefactos locales demo. Producción exige release:build para vincular entorno y build.');
@@ -214,4 +241,8 @@ async function run(args) {
     console.log(`Build ${name} preparado. No se ejecutó deploy.`); return;
   }
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) run(process.argv.slice(2)).catch(error => { console.error(error.message); process.exitCode = 1; });
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) run(process.argv.slice(2)).catch(error => {
+  console.error(error.message);
+  // On Windows cross-spawn can misreport a hook's exit 1 as ENOENT.
+  process.exitCode = ['guard', 'guard-rollback'].includes(process.argv[2]) ? 2 : 1;
+});

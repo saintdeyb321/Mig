@@ -19,6 +19,7 @@
     "release:check": "node scripts/release.mjs check",
     "release:build": "node scripts/release.mjs build",
     "release:plan": "node scripts/release.mjs plan",
+    "release:hosting": "node scripts/release.mjs deploy-hosting --env production",
     "release:smoke": "node scripts/release.mjs smoke",
     "test:release": "node --test tests/phase10.test.mjs",
     "check:release": "node scripts/check-ci.mjs && npm run release:check -- --env emulator",
