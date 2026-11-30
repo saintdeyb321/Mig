@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { printDate, paymentDate, printFinancials } from '../frontend/src/utils/printValues.js';
 import { generateContractReceiptHTML } from '../frontend/src/utils/contractReceiptTemplate.js';
 import { generateContractProductionHTML, generateContractTextOnlyHTML } from '../frontend/src/utils/contractProductionTemplate.js';
 import { environments, environmentFor, validateWebEnvironment, hostingHeaders } from '../frontend/src/config/environments.js';
-import { assertReleaseGuard, assertSmokeTarget, releaseConfig, releasePlan } from '../scripts/release.mjs';
+import { assertReleaseGuard, assertSmokeTarget, ensureHostingCi, releaseConfig, releasePlan } from '../scripts/release.mjs';
 import { observeOperation, logJobState } from '../functions/src/core/observability.js';
 import { SaleError } from '../functions/src/sales/domain/saleModel.js';
 import { requireShift } from '../functions/src/core/authorization.js';
@@ -93,6 +97,45 @@ describe('Environment/release guardrails', () => {
     assert.ok(plan.every(command => command.includes('--project migapos')));
     assert.ok(plan.some(command => command.includes('migapos-peru:rollback-f3e558c12345')));
     assert.throws(() => releasePlan(environmentFor('emulator'), 'fixture'));
+  });
+  it('downloads Hosting evidence only for an approved exact HEAD and rejects invalid CI', async t => {
+    const releaseDir = await mkdtemp(join(tmpdir(), 'migapos-hosting-test-'));
+    t.after(() => rm(releaseDir, { recursive: true, force: true }));
+    const commit = 'a'.repeat(40), fingerprint = 'b'.repeat(64);
+    const path = join(releaseDir, 'ci-verification.json');
+    const evidence = { commit, fingerprint, result: 'passed', run: 'https://github.com/saintdeyb321/Mig/actions/runs/123' };
+    const success = { headSha: commit, status: 'completed', conclusion: 'success', databaseId: 123 };
+    let runs = [success], downloaded = evidence, downloads = 0;
+    const fetchEvidence = () => ensureHostingCi({ commit, fingerprint, releaseDir, gh(args) {
+      if (args[1] === 'list') {
+        assert.deepEqual(args.slice(0, 8), ['run', 'list', '--workflow', 'verify.yml', '--commit', commit, '--limit', '1']);
+        return JSON.stringify(runs);
+      }
+      assert.deepEqual(args.slice(0, 6), ['run', 'download', '123', '--name', 'release-verification', '--dir']);
+      downloads++;
+      if (downloaded) writeFileSync(join(args[6], 'ci-verification.json'), JSON.stringify(downloaded));
+    } });
+    assert.deepEqual(await fetchEvidence(), evidence);
+    assert.deepEqual(await fetchEvidence(), evidence);
+    assert.equal(downloads, 1);
+    for (const [run, error] of [[null, /No hay ejecución/], [{ ...success, headSha: 'otro' }, /no corresponde/],
+      [{ ...success, status: 'in_progress' }, /CI pendiente/], [{ ...success, conclusion: 'failure' }, /CI no aprobada/]]) {
+      runs = run ? [run] : [];
+      await assert.rejects(fetchEvidence(), error);
+    }
+    assert.equal(downloads, 1);
+    runs = [success];
+    const stale = JSON.stringify({ ...evidence, commit: 'c'.repeat(40) });
+    await writeFile(path, stale);
+    for (const invalid of [null, { ...evidence, fingerprint: 'incorrecta' }, { ...evidence, commit: 'otro' },
+      { ...evidence, result: 'failed' }, { ...evidence, run: evidence.run + '4' }]) {
+      downloaded = invalid;
+      await assert.rejects(fetchEvidence(), /no acredita|no contiene/);
+      assert.equal(await readFile(path, 'utf8'), stale);
+    }
+    downloaded = evidence;
+    assert.deepEqual(await fetchEvidence(), evidence);
+    assert.deepEqual(JSON.parse(await readFile(path, 'utf8')), evidence);
   });
   it('never runs remote smoke against production, an arbitrary site or unsafe URL', () => {
     assert.throws(() => assertSmokeTarget('https://migapos-peru.web.app/', environmentFor('production')));

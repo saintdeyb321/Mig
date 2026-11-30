@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, mkdtemp, rename, rm } from 'node:fs/promises';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +13,8 @@ const json = async path => JSON.parse(await readFile(resolve(root, path), 'utf8'
 const predeploy = (action, name, filename, scope) =>
   [`node scripts/release.mjs ${action} --env ${name} --config ${filename}${scope ? ' --scope ' + scope : ''}`];
 const firebaseCli = 'node_modules/firebase-tools/lib/bin/firebase.js';
+const ciRepository = 'saintdeyb321/Mig';
+const ciRunUrl = id => `https://github.com/${ciRepository}/actions/runs/${id}`;
 export function sourceFileHash(bytes) {
   // CI uses LF on Linux; a clean Windows checkout commonly uses CRLF.
   const value = bytes.toString('utf8');
@@ -96,8 +98,63 @@ export function assertReleaseGuard({ profile, project, acknowledgement, receipt,
   if (receipt.projectId !== project || receipt.site !== profile.hostingSite || receipt.environment !== profile.name
     || receipt.fingerprint !== fingerprint || receipt.commit !== commit || receipt.configHash !== configHash
     || receipt.publicEnvHash !== publicEnvHash || receipt.artifactHash !== artifactHash) throw new Error('Build/configuración de release desactualizados o de otro entorno.');
+  assertCiEvidence(ci, commit, fingerprint);
+}
+function assertCiEvidence(ci, commit, fingerprint, run) {
   if (ci?.commit !== commit || ci?.fingerprint !== fingerprint || ci?.result !== 'passed'
-    || !/^https:\/\/github\.com\/saintdeyb321\/Mig\/actions\/runs\/\d+$/.test(ci?.run || '')) throw new Error('Falta artefacto CI aprobado del mismo código.');
+    || !/^https:\/\/github\.com\/saintdeyb321\/Mig\/actions\/runs\/\d+$/.test(ci?.run || '')
+    || (run && ci.run !== run)) throw new Error('El artefacto CI no acredita el commit, la huella del código o la ejecución esperada.');
+}
+function runGh(args) {
+  const parameters = [...args, '--repo', `github.com/${ciRepository}`];
+  const options = {
+    cwd: root, encoding: 'utf8', windowsHide: true, timeout: 60000,
+    env: { ...process.env, GH_PROMPT_DISABLED: '1' },
+  };
+  let result = spawnSync('gh', parameters, options);
+  if (result.error?.code === 'ENOENT' && process.platform === 'win32' && process.env.ProgramFiles) {
+    result = spawnSync(resolve(process.env.ProgramFiles, 'GitHub CLI', 'gh.exe'), parameters, options);
+  }
+  if (result.error?.code === 'ENOENT') throw new Error('No se encontró GitHub CLI. Comprueba que gh esté instalado y en PATH.');
+  if (result.error) throw new Error(`No se pudo ejecutar gh: ${result.error.code || result.error.message}.`);
+  if (result.status !== 0) throw new Error(`gh ${args[0]} ${args[1]} falló: ${result.stderr.trim() || 'comprueba gh auth status y el acceso al repositorio'}.`);
+  return result.stdout;
+}
+export async function ensureHostingCi({ commit, fingerprint, releaseDir = resolve(root, '.release'), gh = runGh }) {
+  const runs = JSON.parse(gh(['run', 'list', '--workflow', 'verify.yml', '--commit', commit, '--limit', '1',
+    '--json', 'databaseId,headSha,status,conclusion']));
+  if (!Array.isArray(runs)) throw new Error('gh devolvió una respuesta CI inválida.');
+  const [run] = runs;
+  if (!run) throw new Error(`No hay ejecución de Verify MigaPOS para el HEAD ${commit}.`);
+  if (run.headSha !== commit || !Number.isSafeInteger(run.databaseId) || run.databaseId < 1) {
+    throw new Error('La ejecución CI devuelta no corresponde al HEAD local.');
+  }
+  const url = ciRunUrl(run.databaseId);
+  if (run.status !== 'completed') throw new Error(`CI pendiente (${run.status}) para el HEAD local. ${url}`);
+  if (run.conclusion !== 'success') throw new Error(`CI no aprobada (${run.conclusion}) para el HEAD local. ${url}`);
+  const name = 'ci-verification.json';
+  const path = resolve(releaseDir, name);
+  const cached = await readFile(path, 'utf8').then(JSON.parse).catch(error => {
+    if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
+    return null;
+  });
+  if (cached?.commit === commit && cached.fingerprint === fingerprint && cached.result === 'passed' && cached.run === url) return cached;
+
+  await mkdir(releaseDir, { recursive: true });
+  const temporary = await mkdtemp(resolve(releaseDir, 'hosting-ci-'));
+  try {
+    gh(['run', 'download', String(run.databaseId), '--name', 'release-verification', '--dir', temporary]);
+    const downloaded = resolve(temporary, name);
+    const ci = JSON.parse(await readFile(downloaded, 'utf8').catch(error => {
+      if (error.code === 'ENOENT') throw new Error('El artefacto release-verification no contiene ci-verification.json.');
+      throw error;
+    }));
+    assertCiEvidence(ci, commit, fingerprint, url);
+    await rename(downloaded, path);
+    return ci;
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
 }
 export function assertPolicyRollback({ config, policy, receipt, acknowledgement, profile }) {
   const filename = `firebase.${profile.name}.rollback.generated.json`;
@@ -147,6 +204,12 @@ async function run(args) {
       throw new Error('Usa npm run release:hosting para publicar exclusivamente Hosting de migapos.');
     }
     assertSparkConfig(await json(filename), profile);
+    if (process.env.MIGAPOS_ALLOW_RELEASE !== `${profile.projectId}/${profile.hostingSite}`) throw new Error('Falta MIGAPOS_ALLOW_RELEASE=migapos/migapos-peru.');
+    if (git(['status', '--porcelain']).length) throw new Error('Release requiere un checkout limpio del commit aprobado.');
+    const commit = git(['rev-parse', 'HEAD']);
+    const ci = await ensureHostingCi({ commit, fingerprint: await sourceFingerprint() });
+    if (git(['rev-parse', 'HEAD']) !== commit) throw new Error('HEAD cambió durante la verificación de CI.');
+    console.log(`CI aprobada para Hosting: ${ci.run}`);
     const result = spawnSync(process.execPath, [resolve(root, firebaseCli), 'deploy', '--only', 'hosting', '--project', profile.projectId,
       '--config', filename, '--non-interactive'], { cwd: root, stdio: 'inherit', windowsHide: true });
     if (result.error) throw result.error;

@@ -70,14 +70,15 @@ it('P21 checks both documents in invitation and existing-account flows before ha
       const boxes = () => evaluate(() => [...document.querySelectorAll('fieldset input[type="checkbox"]')].map(el => ({ checked: el.checked, disabled: el.disabled })));
       const unlockedBoxes = async () => (await boxes()).filter(box => !box.disabled).length === 2;
       await page.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 640, deviceScaleFactor: 1, mobile: true });
-      const loginLinks = await until(() => evaluate(() => document.querySelectorAll('footer nav a').length === 3
-        && [...document.querySelectorAll('footer nav a')].map(anchor => anchor.getAttribute('href'))), 'Legal documents and WhatsApp must be visible on login');
-      assert.deepEqual(loginLinks, ['/legal/terminos', '/legal/privacidad', support]);
+      const loginLinks = await until(() => evaluate(() => document.querySelector('footer nav a[href^="https://wa.me/"]')
+        && [...document.querySelectorAll('footer a')].map(anchor => anchor.getAttribute('href'))), 'WhatsApp must be visible on login');
+      assert.deepEqual(loginLinks, [support]);
       assert.ok(await evaluate(() => {
         const legal = document.querySelector('footer nav');
         const supportLink = legal.querySelector('a[href^="https://wa.me/"]');
         return !/ruc|Deyvid|Libro de Reclamaciones/i.test(legal.textContent)
-          && supportLink.target === '_blank' && supportLink.relList.contains('noopener')
+          && supportLink.target === '_blank' && supportLink.relList.contains('noopener') && supportLink.relList.contains('noreferrer')
+          && document.documentElement.scrollWidth <= innerWidth && supportLink.getBoundingClientRect().height >= 44
           && supportLink.textContent.trim() === 'Soporte por WhatsApp';
       }));
       await evaluate(() => {

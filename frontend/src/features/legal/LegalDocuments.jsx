@@ -10,11 +10,12 @@ export function LegalLinks({ newTab = false, placement = 'documents', className 
   const target = newTab ? '_blank' : undefined;
   const complaintsUrl = legalPublication.provider?.complaintsUrl;
   const settings = placement === 'settings';
-  return <nav aria-label="Información legal" className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-xs', className)}>
-    {Object.entries(legalRoutes).map(([kind, route]) => <a key={kind} href={route} target={target} rel={newTab ? 'noopener noreferrer' : undefined}
+  const login = placement === 'login';
+  return <nav aria-label={login ? 'Soporte' : 'Información legal'} className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-xs', className)}>
+    {!login && Object.entries(legalRoutes).map(([kind, route]) => <a key={kind} href={route} target={target} rel={newTab ? 'noopener noreferrer' : undefined}
       className={linkClass}>{legalTitles[kind]}</a>)}
     {settings && complaintsUrl && <a href={complaintsUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>Libro de Reclamaciones</a>}
-    {(settings || placement === 'login') && <a href={whatsappSupport} target="_blank" rel="noopener noreferrer" className={linkClass}>
+    {(settings || login) && <a href={whatsappSupport} target="_blank" rel="noopener noreferrer" className={linkClass}>
       {settings ? 'Soporte técnico por WhatsApp · +51 946 046 422' : 'Soporte por WhatsApp'}
     </a>}
     {settings && <p className="w-full text-muted">Solo mensajes por WhatsApp. No se atienden llamadas telefónicas.</p>}

@@ -61,7 +61,7 @@ const Auth = memo(({
           </Button>
           <InstallButton />
         </div>
-        <div className="space-y-5 border-t border-line pt-5">
+        <div className="space-y-1 border-t border-line pt-4">
           <p className="flex items-center justify-center gap-2 text-xs text-muted"><LockKeyhole aria-hidden="true" className="size-4 text-success" />Acceso seguro con tu cuenta Google</p>
           <footer className="text-xs text-muted">
             <LegalLinks placement="login" className="justify-center text-primary" />
