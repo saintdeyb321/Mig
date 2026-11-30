@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 
 const path = file => fileURLToPath(new URL('../frontend/src/' + file, import.meta.url)).replaceAll('\\', '/');
-const support = 'https://wa.me/51928318947?text=Hola%2C%20necesito%20soporte%20t%C3%A9cnico%20de%20MigaPOS';
+const support = 'https://wa.me/51946046422?text=Hola%2C%20necesito%20soporte%20t%C3%A9cnico%20de%20MigaPOS';
 async function until(work, message) {
   for (let attempt = 0; attempt < 80; attempt++) {
     const result = await work();

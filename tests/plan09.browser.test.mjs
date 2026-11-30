@@ -817,8 +817,8 @@ it('P19 measures the mobile shell and operational modules', { timeout: 180000 },
           const support = legal.querySelector('a[href^="https://wa.me/"]');
           const complaints = legal.querySelector('a[href^="https://docs.google.com/forms/"]');
           return legal.querySelectorAll('a').length === 4 && complaints.textContent === 'Libro de Reclamaciones'
-            && support.href === 'https://wa.me/51928318947?text=Hola%2C%20necesito%20soporte%20t%C3%A9cnico%20de%20MigaPOS'
-            && support.textContent.includes('+51 928 318 947') && support.target === '_blank' && support.relList.contains('noopener')
+            && support.href === 'https://wa.me/51946046422?text=Hola%2C%20necesito%20soporte%20t%C3%A9cnico%20de%20MigaPOS'
+            && support.textContent.includes('+51 946 046 422') && support.target === '_blank' && support.relList.contains('noopener')
             && legal.textContent.includes('Solo mensajes por WhatsApp. No se atienden llamadas telefónicas.')
             && !/ruc|Deyvid/i.test(legal.textContent);
         }));

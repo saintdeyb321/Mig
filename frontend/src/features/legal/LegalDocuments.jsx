@@ -4,7 +4,7 @@ import { Button, Dialog, cn } from '../../shared/ui';
 import { fetchLegalText, legalPublication, legalRoutes, legalTitles } from './publication.js';
 
 const linkClass = 'inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-const whatsappSupport = 'https://wa.me/51928318947?text=Hola%2C%20necesito%20soporte%20t%C3%A9cnico%20de%20MigaPOS';
+const whatsappSupport = 'https://wa.me/51946046422?text=Hola%2C%20necesito%20soporte%20t%C3%A9cnico%20de%20MigaPOS';
 
 export function LegalLinks({ newTab = false, placement = 'documents', className }) {
   const target = newTab ? '_blank' : undefined;
@@ -15,7 +15,7 @@ export function LegalLinks({ newTab = false, placement = 'documents', className 
       className={linkClass}>{legalTitles[kind]}</a>)}
     {settings && complaintsUrl && <a href={complaintsUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>Libro de Reclamaciones</a>}
     {(settings || placement === 'login') && <a href={whatsappSupport} target="_blank" rel="noopener noreferrer" className={linkClass}>
-      {settings ? 'Soporte técnico por WhatsApp · +51 928 318 947' : 'Soporte por WhatsApp'}
+      {settings ? 'Soporte técnico por WhatsApp · +51 946 046 422' : 'Soporte por WhatsApp'}
     </a>}
     {settings && <p className="w-full text-muted">Solo mensajes por WhatsApp. No se atienden llamadas telefónicas.</p>}
   </nav>;
