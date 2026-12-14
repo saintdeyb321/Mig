@@ -252,6 +252,75 @@ it('P28 confirms delivery with both balance states, preserves focus and prevents
   });
 });
 
+it('Nebula keeps the same POS panel bounds after checkout on desktop and in the mobile drawer', { timeout: 90000 }, async () => {
+  const output = fileURLToPath(new URL('../.release/nebula-adjustments/', import.meta.url));
+  await mkdir(output, { recursive: true });
+  await runBrowserFixture({ htmlFile: new URL('./plan09.browser.html', import.meta.url), route: '/nebula-checkout',
+    fixture: { css: await readBrowserBuildCss() }, moduleMocks,
+    async inspectPage(page) {
+      const evaluate = async (fn, ...args) => {
+        const result = await page.send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true });
+        assert.ok(!result.exceptionDetails, result.exceptionDetails?.exception?.description);
+        return result.result.value;
+      };
+      const capture = async (name) => {
+        const shot = await page.send('Page.captureScreenshot', { format: 'png' }, 15000);
+        await writeFile(`${output}/${name}.png`, Buffer.from(shot.data, 'base64'));
+      };
+      await evaluate(() => window.__p09.show('pos'));
+      for (const [width, height] of [[1280, 480], [390, 640], [640, 300]]) {
+        const mobile = width < 1024;
+        const selector = mobile ? '[role="dialog"] .pos-ticket' : 'aside[aria-label="Ticket"] .pos-ticket';
+        await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+        const before = await evaluate(async (selector, mobile) => {
+          const model = window.__p09;
+          model.measureSale = async (sale) => ({ success: true, isOffline: false, financialState: 'confirmed',
+            receiptState: 'verified', sale: { ...sale, id: sale.localId, saleId: sale.localId } });
+          document.querySelector('button[title="Producto de prueba 0"]').click();
+          await model.frames();
+          if (mobile) {
+            document.querySelector('.pos-cart-launcher').click();
+            await model.frames();
+          }
+          const panel = document.querySelector(selector);
+          const input = panel.querySelector('input[inputmode="decimal"]');
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '5');
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          await model.frames();
+          return { bounds: panel.getBoundingClientRect().toJSON(), canCharge: !panel.querySelector('[data-pos-charge]').disabled };
+        }, selector, mobile);
+        const { canCharge, bounds } = before;
+        assert.ok(canCharge && bounds.height > 0, `${width}×${height}: ${JSON.stringify(before)}`);
+        await capture(`ticket-${width}x${height}`);
+        const after = await evaluate(async (selector) => {
+          const model = window.__p09;
+          document.querySelector(`${selector} [data-pos-charge]`).click();
+          let panel;
+          for (let attempt = 0; attempt < 20 && !panel; attempt++) {
+            await model.frames();
+            panel = document.querySelector(`${selector}.pos-sale-status`);
+          }
+          const footer = panel.querySelector('footer').getBoundingClientRect();
+          const body = panel.querySelector('[aria-label="Resultado de la venta"]');
+          return { bounds: panel.getBoundingClientRect().toJSON(), background: getComputedStyle(panel).backgroundColor,
+            actions: [...panel.querySelectorAll('footer button')].map(button => button.textContent.trim()),
+            footerFits: footer.bottom <= innerHeight && footer.bottom <= panel.getBoundingClientRect().bottom,
+            bodyScroll: getComputedStyle(body).overflowY, bodyHeight: body.clientHeight };
+        }, selector);
+        assert.deepEqual(after.bounds, bounds, `${width}×${height}: el panel cambió tras cobrar`);
+        assert.equal(after.background, 'rgb(221, 245, 233)');
+        assert.deepEqual(after.actions, ['Imprimir ticket', 'Nueva operación']);
+        assert.ok(after.footerFits && after.bodyScroll === 'auto' && after.bodyHeight > 0, JSON.stringify(after));
+        await capture(`resultado-${width}x${height}`);
+        await evaluate(async selector => {
+          document.querySelector(`${selector} footer button:last-child`).click();
+          await window.__p09.frames();
+        }, selector);
+      }
+    },
+  });
+});
+
 it('P14-RC compares the shared palette in actual modules and keeps checkout and keyboard focus visible', { timeout: 180000 }, async () => {
   const css = await readBrowserBuildCss();
   const phase = process.env.MIGAPOS_TEST_CREAM_PHASE === 'before' ? 'before' : 'after';
@@ -811,15 +880,18 @@ it('P19 measures the mobile shell and operational modules', { timeout: 180000 },
         assert.ok(await evaluate(() => document.activeElement.textContent === 'Más'));
         const legalPaths = ['/legal/terminos', '/legal/privacidad'];
         await show('settings');
-        assert.deepEqual(await evaluate(() => [...document.querySelectorAll('section[aria-labelledby="settings-legal"] a[href^="/legal/"]')].map(a => a.pathname)), legalPaths);
+        assert.deepEqual(await evaluate(() => [...document.querySelectorAll('footer nav[aria-label="Información legal"] a[href^="/legal/"]')].map(a => a.pathname)), legalPaths);
         assert.ok(await evaluate(() => {
-          const legal = document.querySelector('section[aria-labelledby="settings-legal"]');
-          const support = legal.querySelector('a[href^="https://wa.me/"]');
+          const legal = document.querySelector('footer nav[aria-label="Información legal"]');
+          const help = document.querySelector('section[aria-labelledby="settings-support"]');
+          const support = help.querySelector('a[href^="https://wa.me/"]');
           const complaints = legal.querySelector('a[href^="https://docs.google.com/forms/"]');
-          return legal.querySelectorAll('a').length === 4 && complaints.textContent === 'Libro de Reclamaciones'
+          return legal.querySelectorAll('a').length === 3 && complaints.textContent === 'Libro de Reclamaciones'
+            && document.querySelectorAll('main a[href^="https://wa.me/"]').length === 1
             && support.href === 'https://wa.me/51946046422?text=Hola%2C%20necesito%20soporte%20t%C3%A9cnico%20de%20MigaPOS'
-            && support.textContent.includes('+51 946 046 422') && support.target === '_blank' && support.relList.contains('noopener')
-            && legal.textContent.includes('Solo mensajes por WhatsApp. No se atienden llamadas telefónicas.')
+            && support.textContent.trim() === 'Contactar por WhatsApp' && support.target === '_blank'
+            && support.relList.contains('noopener') && support.relList.contains('noreferrer')
+            && help.textContent.includes('¿Necesitas ayuda?') && help.textContent.includes('Soporte técnico · Solo mensajes')
             && !/ruc|Deyvid/i.test(legal.textContent);
         }));
         assert.equal(await evaluate(() => document.querySelectorAll('aside a[href^="/legal/"], .app-mobile-header a[href^="/legal/"]').length), 0);

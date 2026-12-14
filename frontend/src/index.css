@@ -51,14 +51,14 @@
     height: auto;
     max-height: min(42rem, calc(var(--ui-viewport-height, 100dvh) - max(0.75rem, env(safe-area-inset-top)) - max(0.75rem, env(safe-area-inset-bottom))));
   }
-  .pos-ticket { height: 100%; max-height: calc(var(--ui-viewport-height, 100dvh) - 3rem); }
+  .pos-ticket { height: 100%; max-height: 100%; }
   .pos-ticket-items { min-height: 1.75rem; flex: 1 1 0; overflow-y: auto; overscroll-behavior: contain; }
   /* Reserve enough visible room for a complete focused control; articles yield first. */
   .pos-ticket-payment { container: ticket-payment / inline-size; min-height: 5rem; flex: 0 1 auto; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 0.25rem; }
   .pos-ticket-payment :is(input, select, textarea, button) { scroll-margin-block: 0.25rem; }
   .pos-ticket-total, .pos-ticket-actions { flex: 0 0 auto; }
   .pos-ticket-desktop { height: 100%; min-height: 0; }
-  .pos-ticket-drawer { flex: 1; max-height: 100%; min-height: 0; }
+  .pos-ticket-drawer { flex: 1; }
   .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 0.75rem; }
   .pos-payment-methods { container: payment-methods / inline-size; }
 }
@@ -93,6 +93,7 @@
   color: var(--color-success);
 }
 .pos-ticket-payment { background: var(--color-subtle); }
+.pos-sale-confirmed { background: #ddf5e9; border-color: #86c9ab; }
 .pos-ticket [data-ticket-payment="efectivo"] {
   --pay-idle: var(--color-panel); --pay-active: var(--color-success-soft); --pay-text: var(--color-success); --pay-border: var(--color-control);
 }
@@ -133,6 +134,8 @@
 
 /* These viewport adaptations must also override per-view utility padding. */
 .nebula-brand :focus-visible { outline-color: var(--color-sidebar-glow); }
+.nebula-logout { background-color: #522137d9; border: 1px solid #ba526b; color: #ffe4e9; }
+.nebula-logout:hover { background-color: #692b45; }
 .nebula-brand :is(.nebula-light, .login-panel) :focus-visible { outline-color: var(--color-focus); }
 .nebula-brand nav [aria-current="page"] {
   background-color: var(--color-sidebar-active);
@@ -165,8 +168,7 @@
 .legal-dialog .legal-actions { max-height: 55%; overflow-y: auto; }
 .legal-document:focus-visible { outline-offset: -3px; }
 @container ui-drawer (height < 19rem) {
-  .dialog-body:has(.pos-ticket-drawer) { overflow-y: auto; }
-  .pos-ticket-drawer { flex: 0 0 auto; height: auto; max-height: none; }
+  .pos-ticket-drawer:not(.pos-sale-status) { overflow-y: auto; }
   .pos-ticket-drawer .pos-ticket-items { flex: 0 1 auto; max-height: 6rem; }
   .pos-ticket-drawer .pos-ticket-payment { flex: 0 0 auto; }
 }
@@ -259,13 +261,11 @@
   }
   #main-content:has(> .pos-workspace) > * { margin-block: 0; flex-shrink: 0; }
   #main-content > .pos-workspace { flex: 1 1 0%; min-height: 0; }
-  .pos-ticket-desktop > .pos-ticket { max-height: 100%; }
 }
 @media (max-height: 600px) {
   .dialog-heading { padding-block: 0.5rem; }
   .dialog-heading-icon { display: none; }
   .pos-ticket-heading { padding: 0.5rem 0.75rem; }
-  .pos-ticket-items { min-height: 1.75rem; }
   .pos-ticket-payment { padding: 0.5rem 0.75rem; }
   .pos-ticket-total { padding: 0.375rem 0.75rem; }
   .pos-ticket-total strong { font-size: 1.25rem; line-height: 1.75rem; }

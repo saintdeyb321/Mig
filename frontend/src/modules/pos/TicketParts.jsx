@@ -51,27 +51,28 @@ export function CartItem({ item, onQty, onRemove, disabled, change, onAcceptChan
 export function CartSummary({ total, children }) {
   return <div className="space-y-4 border-t border-line bg-panel p-4 sm:p-5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-finance-line bg-success-soft px-4 py-3 text-success"><span className="text-xs font-bold uppercase tracking-wide">Total a cobrar</span><strong className="text-3xl font-extrabold tracking-tight tabular-nums">S/ {total.toFixed(2)}</strong></div>{children}</div>;
 }
-export function SaleStatus({ sale, onPrint, onNew, onVerify, onReview, isProcessing }) {
+export function SaleStatus({ sale, onPrint, onNew, onVerify, onReview, isProcessing, drawer = false }) {
   const pending = sale.isOffline;
   const draft = sale.financialState === 'draft_offline';
   const rejected = sale.financialState === 'rejected';
   const confirmed = !pending && !draft && !rejected;
   const Icon = confirmed ? Check : rejected ? XCircle : draft ? FilePenLine : Clock3;
   const badge = confirmed ? 'success' : rejected ? 'danger' : 'warning';
-  return <Card className="flex max-h-full min-h-0 flex-col overflow-hidden p-0 sm:p-0">
-    <div role="region" aria-label="Resultado de la venta" tabIndex={0} className="ui-scroll min-h-0 space-y-3 overflow-y-auto overscroll-contain p-3.5 text-center focus-visible:outline-offset-[-3px]">
-      <header className={cn('rounded-2xl border px-3 py-4', confirmed ? 'border-finance-line bg-linear-to-b from-success-soft to-panel' : 'border-line bg-subtle/60')}>
-        <span className={cn('mx-auto mb-2 flex size-12 items-center justify-center rounded-2xl border shadow-xs', confirmed ? 'border-finance-line bg-panel text-success' : rejected ? 'border-danger/20 bg-danger-soft text-danger' : 'border-warning/20 bg-warning-soft text-warning')}>
+  return <Card className={cn('pos-ticket pos-sale-status flex min-h-0 flex-col overflow-hidden p-0 sm:p-0',
+    drawer && 'pos-ticket-drawer', confirmed ? 'pos-sale-confirmed' : rejected ? 'border-danger/20 bg-danger-soft' : 'border-warning/25 bg-warning-soft')}>
+    <div role="region" aria-label="Resultado de la venta" tabIndex={0} className="ui-scroll min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3.5 text-center focus-visible:outline-offset-[-3px]">
+      <header className={cn('rounded-2xl px-3 py-4', confirmed ? 'bg-success text-white' : rejected ? 'bg-panel/70 text-danger' : 'bg-panel/70 text-warning')}>
+        <span className="mx-auto mb-2 flex size-12 items-center justify-center rounded-2xl">
           <Icon aria-hidden="true" className="size-6" />
         </span>
         <Badge variant={badge}>{draft ? 'Sin cobrar' : rejected ? 'No realizada' : pending ? 'Por comprobar' : 'Registrada'}</Badge>
-        <h2 className="mt-1.5 text-xl font-extrabold tracking-tight text-ink">{draft ? (sale.localRecordMissing ? 'Copia local no disponible' : 'Guardado en este dispositivo') : rejected ? 'La venta no se realizó' : pending ? 'Comprobando venta' : 'Venta registrada'}</h2>
+        <h2 className="mt-1.5 text-xl font-extrabold tracking-tight">{draft ? (sale.localRecordMissing ? 'Copia local no disponible' : 'Guardado en este dispositivo') : rejected ? 'La venta no se realizó' : pending ? 'Comprobando venta' : 'Venta registrada'}</h2>
       </header>
-      <dl className="space-y-1 rounded-xl border border-line bg-canvas px-3 py-3">
+      <dl className="space-y-1 rounded-xl bg-panel/70 px-3 py-3">
         <dt className="text-xs font-semibold text-muted">{confirmed ? 'Total confirmado' : draft ? 'Importe guardado' : rejected ? 'Importe del ticket' : 'Importe pendiente'}</dt>
         <dd className={cn('text-3xl font-extrabold tracking-tight tabular-nums', confirmed && 'text-success')}>S/ {sale.total.toFixed(2)}</dd>
       </dl>
-      {sale.payment === 'efectivo' && sale.change > 0 && <div className={cn('flex flex-wrap items-baseline justify-between gap-2 rounded-xl border px-3 py-2 text-left', confirmed ? 'border-finance-line bg-success-soft text-success' : 'border-line bg-subtle text-muted')}>
+      {sale.payment === 'efectivo' && sale.change > 0 && <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-panel/70 px-3 py-2 text-left">
         <span className="text-sm font-semibold">{confirmed ? 'Vuelto a entregar' : 'Vuelto calculado (pendiente)'}</span>
         <strong className="ml-auto text-lg font-extrabold tabular-nums">S/ {sale.change.toFixed(2)}</strong>
       </div>}
@@ -80,7 +81,7 @@ export function SaleStatus({ sale, onPrint, onNew, onVerify, onReview, isProcess
         : pending && !rejected && <Alert variant="warning" className="text-left">No repitas el cobro. Comprueba el resultado por el mismo ticket.</Alert>}
       <p className="text-xs text-muted wrap-anywhere">ID: {sale.saleId}</p>
     </div>
-    <footer className="grid shrink-0 gap-2 border-t border-line bg-panel px-3.5 py-3">
+    <footer className="grid shrink-0 gap-2 bg-panel/70 px-3.5 py-3">
       {draft ? <Button variant="secondary" onClick={onReview} disabled={isProcessing || sale.localRecordMissing}>Revisar y confirmar</Button>
         : pending && !rejected && <Button variant="secondary" onClick={onVerify} loading={isProcessing}>Verificar venta</Button>}
       <div className="grid grid-cols-2 gap-2">

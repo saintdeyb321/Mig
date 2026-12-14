@@ -144,7 +144,7 @@ function POS({ user, onUpdateSafety }) {
         {isOnline && !isProcessing && !branchStatus.isReadOnly && <Banknote aria-hidden="true" />}
         {branchStatus.isReadOnly?'Modo lectura':isProcessing?'Procesando…':isOnline?'Cobrar':'Guardar sin cobrar'}
       </Button>;
-  const ticket = lastSale ? <SaleStatus sale={lastSale} onPrint={printReceipt} onNew={handleNuevaVenta} onVerify={verifyLastSale} onReview={() => setDraftReview(lastSale)} isProcessing={isProcessing} />
+  const ticket = lastSale ? <SaleStatus drawer={isCartOpen} sale={lastSale} onPrint={printReceipt} onNew={handleNuevaVenta} onVerify={verifyLastSale} onReview={() => setDraftReview(lastSale)} isProcessing={isProcessing} />
     : <Ticket drawer={isCartOpen} cart={cart} total={total} onQty={updateQty} onRemove={removeFromCart} isProcessing={isProcessing} action={action} catalogChanges={catalogChanges} onAcceptChange={acceptCatalogChange}>
       {!isProcessing && catalogBlocked && <Alert variant="warning">Cambió el catálogo. Acepta los datos vigentes, ajusta cantidades o retira los productos señalados antes de cobrar.</Alert>}
       {checkoutAttempted && checkoutBlocked && <Alert variant="warning" title="No se puede confirmar este ticket">{checkoutBlocked} El carrito se conserva completo; no se ha registrado ningún cobro.</Alert>}

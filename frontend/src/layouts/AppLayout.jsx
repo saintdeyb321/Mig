@@ -66,7 +66,7 @@ const AppLayout = memo(({ user, tab, setTab, handleLogout, children }) => {
       </div>
       <div className="sidebar-scroll min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 pb-4 focus-visible:outline-2 focus-visible:outline-focus" tabIndex={0} role="region" aria-label="Lista de módulos"><p className="px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-sidebar-muted">Espacio de trabajo</p><BottomNav current={tab} setCurrent={setTab} user={user} isDesktop /></div>
       <div className="sidebar-footer shrink-0 border-t border-white/10 p-4">
-        <Button variant="ghost" className="w-full justify-start text-sidebar-muted hover:bg-white/10 hover:text-white" onClick={handleLogout}><LogOut aria-hidden="true" strokeWidth={1.85} />Cerrar sesión</Button>
+        <Button variant="ghost" className="nebula-logout w-full justify-start" onClick={handleLogout}><LogOut aria-hidden="true" strokeWidth={1.85} />Cerrar sesión</Button>
       </div>
     </aside>
     <div className="app-workspace flex min-h-dvh min-w-0 flex-col lg:pl-64 xl:pl-68">
@@ -82,7 +82,7 @@ const AppLayout = memo(({ user, tab, setTab, handleLogout, children }) => {
             <NetworkBadge dark compact />
             <NotificationBell dark onOpenCashAudit={() => setTab('history')} user={user} {...notifications}
               isOpen={openBell === 'mobile'} onOpen={() => openNotifications('mobile')} onClose={() => setBell(null)} />
-            <IconButton label="Cerrar sesión" className="text-sidebar-muted hover:bg-white/10 hover:text-white" onClick={handleLogout}><LogOut aria-hidden="true" strokeWidth={1.85} /></IconButton>
+            <IconButton label="Cerrar sesión" className="nebula-logout" onClick={handleLogout}><LogOut aria-hidden="true" strokeWidth={1.85} /></IconButton>
           </div>
         </div>
         {canSelectBranch && <BranchSelector dark compact />}
