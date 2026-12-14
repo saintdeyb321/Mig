@@ -43,7 +43,7 @@ const RestrictedAccess = memo(({
         {message}
       </p>
 
-      {user?.role === 'dueño' && (brand.billingUrl || brand.supportUrl) && <div className="bg-panel text-ink p-6 rounded-xl mb-7.5 max-w-80 w-full">
+      {user?.role === 'dueño' && (brand.billingUrl || brand.supportUrl) && <div className="nebula-light bg-panel text-ink p-6 rounded-xl border border-sidebar-active-line/55 shadow-card mb-7.5 max-w-80 w-full">
           <h3>Contacto de plataforma</h3>
           {brand.billingUrl && <p><a href={brand.billingUrl} target="_blank" rel="noopener noreferrer">Gestionar suscripción</a></p>}
           {brand.supportUrl && <p><a href={brand.supportUrl} target="_blank" rel="noopener noreferrer">Soporte</a></p>}

@@ -83,7 +83,7 @@ function BranchManager({
           </Button></>} />}
 
       <Alert variant={branchQuota?.registeredBranchQuotaVersion === 1 ? 'info' : 'warning'}>{branchQuota?.registeredBranchQuotaVersion === 1 ? `Sedes activas: ${branchQuota.activeBranchIds.length} / ${branchQuota.maxActiveBranches}. Registradas: ${branchQuota.registeredBranchIds.length} / ${branchQuota.maxRegisteredBranches}. Inactivar libera solo cupo activo; el historial conserva su plaza registrada.` : 'Inventario registrado sin regularizar: conserva sus operaciones; SuperAdmin debe inventariar y regularizar antes de nuevas altas o cambios de estado.'}</Alert>
-      <div className="view-toolbar border-stellar/20 bg-panel/85">
+      <div className="view-toolbar border-stellar/25 bg-linear-to-r from-panel to-stellar-soft/50">
 
         <SearchField type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Buscar por nombre..." onClear={() => setSearchTerm('')} className="basis-full sm:basis-48" />
 

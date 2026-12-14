@@ -4,7 +4,7 @@ import { Badge, Button, IconButton, Input } from '../../shared/ui';
 
 export function ProductSearch({ value, onChange }) {
   return <div className="relative"><Search aria-hidden="true" className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted" />
-    <Input aria-label="Buscar productos" placeholder="Busca un producto…" value={value} onChange={event=>onChange(event.target.value)} className="min-h-12 border-primary/15 bg-panel pl-10 pr-11 shadow-card" />
+    <Input aria-label="Buscar productos" placeholder="Busca un producto…" value={value} onChange={event=>onChange(event.target.value)} className="min-h-12 bg-panel pl-10 pr-11 shadow-card" />
     {value&&<IconButton label="Limpiar búsqueda" onClick={()=>onChange('')} className="absolute right-1 top-0.5"><X /></IconButton>}
   </div>;
 }
@@ -26,7 +26,7 @@ export const ProductCard=memo(({ product, stock, disabled, onAdd })=>{
       <Badge variant={unavailable?'danger':'neutral'} className="self-start text-[11px] leading-tight">{unavailable?'Agotado':`${stock} disponibles`}</Badge>
       <span className="mt-auto flex flex-wrap items-center justify-between gap-1">
         <strong className="min-w-0 text-base font-extrabold text-primary tabular-nums wrap-anywhere">S/ {Number(product.price).toFixed(2)}</strong>
-        <span className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-white"><Plus aria-hidden="true" className="size-4" /></span>
+        <span className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-white group-focus-visible:bg-primary group-focus-visible:text-white"><Plus aria-hidden="true" className="size-4" /></span>
       </span>
     </span>
   </button>;

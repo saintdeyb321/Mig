@@ -134,7 +134,7 @@ function UserManagement({
       <div className="view-toolbar border-primary/15 bg-linear-to-r from-panel to-primary-soft/40">
         <SearchField type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Buscar por nombre o correo..." onClear={() => setSearchTerm('')} className="basis-full sm:basis-56" />
 
-        <label className="inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-xl border border-line bg-panel px-3 text-sm font-medium text-muted focus-within:border-primary">
+        <label className="inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-xl border border-control bg-panel px-3 text-sm font-medium text-muted focus-within:border-primary">
           <Input type="checkbox" className="shrink-0" checked={showInactive} onChange={e => setShowInactive(e.target.checked)} />
           Mostrar bloqueados
         </label>

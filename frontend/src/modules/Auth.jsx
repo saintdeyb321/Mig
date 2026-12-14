@@ -49,7 +49,7 @@ const Auth = memo(({
           <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"><CakeSlice aria-hidden="true" className="size-5 text-sidebar-glow" /><span>Pedidos, anticipos y entregas</span></div>
         </div>
       </section>
-      <Card className="animate-enter grid w-full max-w-md justify-self-center gap-7 rounded-3xl border-white/20 p-6 text-center shadow-float motion-reduce:animate-none sm:p-9" as="div">
+      <Card className="login-panel animate-enter grid w-full max-w-md justify-self-center gap-7 rounded-3xl border-sidebar-active-line/65 bg-linear-to-b from-panel to-primary-soft/65 p-6 text-center shadow-float motion-reduce:animate-none sm:p-9" as="div">
         <div className="grid justify-items-center gap-4">
           <span className="flex size-24 items-center justify-center rounded-3xl border border-primary/10 bg-primary-soft shadow-card"><img src={brand.logo} alt={`Logo ${brand.name}`} className="size-18 rounded-2xl object-contain" /></span>
           <div><p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent">Bienvenido a</p><h1 className="text-4xl font-extrabold tracking-tight text-brand-deep">{brand.name}</h1><p className="mt-3 text-sm leading-relaxed text-muted">Tu espacio de gestión y punto de venta.</p></div>

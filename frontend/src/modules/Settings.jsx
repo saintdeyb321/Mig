@@ -24,7 +24,7 @@ function Settings({
 
       <PageHeader title="Configuración global" icon={Settings2} eyebrow="Tu negocio" description="Datos comerciales y preferencias del sistema." className="to-primary-soft/70" />
 
-      <Card className="space-y-4 border-stellar/20 bg-linear-to-br from-panel to-stellar-soft/65">
+      <Card className="space-y-4 border-stellar/25 border-s-4 border-s-stellar bg-linear-to-br from-panel to-stellar-soft/65">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-stellar/15 bg-stellar-soft text-stellar"><Store aria-hidden="true" className="size-5" /></span>
@@ -45,7 +45,7 @@ function Settings({
         </div>
       </Card>
 
-      <Card className="space-y-4 border-finance-line bg-linear-to-br from-panel to-success-soft/75">
+      <Card className="space-y-4 border-finance-line border-s-4 border-s-success bg-linear-to-br from-panel to-success-soft/75">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-finance-line bg-success-soft text-success"><ReceiptText aria-hidden="true" className="size-5" /></span>

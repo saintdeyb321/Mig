@@ -116,13 +116,13 @@ function ExportSales({ user }) {
       <div className="export-controls grid min-w-0 gap-3 sm:grid-cols-2">
         <div className="min-w-0">
           <label className="mb-1 block text-sm font-semibold text-ink" htmlFor={periodId}>Período</label>
-          <Select id={periodId} value={timeFilter} onChange={event => setTimeFilter(event.target.value)} className="min-h-12 border-line bg-stellar-soft/35">
+          <Select id={periodId} value={timeFilter} onChange={event => setTimeFilter(event.target.value)} className="min-h-12 bg-panel">
             <option value="hoy">Hoy</option><option value="semana">Semana</option><option value="mes">Mes</option><option value="todo">Año</option>
           </Select>
         </div>
         <div className="min-w-0">
           <label className="mb-1 block text-sm font-semibold text-ink" htmlFor={formatId}>Formato</label>
-          <Select id={formatId} value={format} onChange={event => setFormat(event.target.value)} className="min-h-12 border-line bg-stellar-soft/35">
+          <Select id={formatId} value={format} onChange={event => setFormat(event.target.value)} className="min-h-12 bg-panel">
             <option value="pdf">Informe visual (PDF)</option><option value="excel">{summaryPeriod ? 'Resumen Excel' : 'Detalle Excel'}</option>
           </Select>
         </div>

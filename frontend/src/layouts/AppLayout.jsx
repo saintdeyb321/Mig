@@ -51,11 +51,11 @@ const AppLayout = memo(({ user, tab, setTab, handleLogout, children }) => {
     <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-40 focus:rounded-xl focus:bg-panel focus:p-4 focus:text-primary focus:shadow-float">Ir al contenido</a>
     <aside className="nebula-brand fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/10 text-white shadow-xl shadow-sidebar/10 lg:flex xl:w-68" aria-label="Navegación de escritorio">
       <div className="sidebar-identity shrink-0 space-y-3 px-4 pb-4 pt-5">
-        <div className="flex items-center gap-3"><img src={brand.logo} alt="" className="size-9 rounded-xl bg-white object-contain p-1" /><div><p className="text-lg font-bold tracking-tight">{brand.name}</p></div></div>
+        <div className="flex items-center gap-3"><img src={brand.logo} alt="" className="size-9 rounded-xl bg-panel object-contain p-1 ring-2 ring-sidebar-active-line/55" /><div><p className="text-lg font-extrabold tracking-tight">{brand.name}</p></div></div>
         <div className="flex min-h-11 items-center justify-between gap-3 border-b border-white/10" aria-label="Conectividad y notificaciones"><NetworkBadge dark /><NotificationBell onOpenCashAudit={() => setTab('history')} user={user} {...notifications}
           isOpen={openBell === 'desktop'} onOpen={() => openNotifications('desktop')} onClose={() => setBell(null)} /></div>
-        <div className="flex items-start gap-3 py-2">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/10"><UserRound aria-hidden="true" strokeWidth={1.85} className="size-4" /></span>
+        <div className="flex items-start gap-3 rounded-xl border border-white/12 bg-white/6 px-2.5 py-2">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-sidebar-active-line/40 bg-white/10 text-sidebar-glow"><UserRound aria-hidden="true" strokeWidth={1.85} className="size-4" /></span>
           <div className="min-w-0">
             <p className="text-sm font-semibold wrap-anywhere">{fullName}</p>
             <p className="mt-0.5 text-xs text-sidebar-muted"><span className="capitalize">{user?.role}</span>{online && assisted && <span role="status"> · Acceso en revisión</span>}</p>

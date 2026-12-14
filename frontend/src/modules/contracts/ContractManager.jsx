@@ -189,7 +189,7 @@ function ContractManager({
       <FirestoreQueryError error={error} area="contracts-active" user={user} onRetry={retry} />
       {canManageCash && user.role === 'cajero' && <ContractPickupPanel user={user} branchId={activeBranchId} branches={businessBranches} />}
 
-      <div className="grid min-w-0 items-center gap-3 rounded-2xl border border-primary/15 bg-linear-to-r from-panel to-primary-soft/45 p-3 shadow-card sm:grid-cols-[minmax(0,1fr)_minmax(15rem,auto)]">
+      <div className="grid min-w-0 items-center gap-3 rounded-card border border-primary/25 border-s-4 border-s-primary bg-linear-to-r from-panel to-primary-soft/65 p-3 shadow-card sm:grid-cols-[minmax(0,1fr)_minmax(15rem,auto)]">
         <SearchField type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Buscar por cliente, teléfono o ID..." />
         <label className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
           <span className="text-sm font-semibold text-muted">Ordenar</span>

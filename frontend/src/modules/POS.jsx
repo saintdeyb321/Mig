@@ -159,8 +159,8 @@ function POS({ user, onUpdateSafety }) {
     {!isOnline && <Alert variant="info">Sin conexión: puedes guardar un ticket sin cobrar. No se moverá inventario ni se enviará automáticamente al reconectar.</Alert>}
     <FirestoreQueryError error={readError} area="cash-open" user={user} onRetry={checkSession} />
     <FirestoreQueryError error={catalogError} area="catalog" user={user} onRetry={retryCatalog} />
-    <header className="pos-toolbar flex shrink-0 flex-wrap items-center justify-between gap-2">
-      <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight"><ShoppingBag aria-hidden="true" className="size-5 text-primary" />Punto de venta</h1>
+    <header className="pos-toolbar flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-card border border-line border-s-4 border-s-primary bg-panel px-3 shadow-card">
+      <h1 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-brand-deep"><ShoppingBag aria-hidden="true" className="size-5 text-primary" />Punto de venta</h1>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <CashStatus inPOS readOnly={branchStatus.isReadOnly} session={currentSession} isExpired={isExpired} expiresAt={expiresAt} remainingMinutes={remainingMinutes} />
         {currentSession&&!isExpired&&!branchStatus.isReadOnly&&(!currentSession.needsForceClose||currentSession.canForceClose)&&<Button variant="danger" size="sm" className="max-lg:min-h-11" disabled={isProcessing} onClick={showCashClosing}><LockKeyhole aria-hidden="true" />{currentSession.needsForceClose?'Revisar cierre anterior':'Cerrar caja'}</Button>}

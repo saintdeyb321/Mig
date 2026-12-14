@@ -304,7 +304,7 @@ const ContractDetailsModal = ({
                  <h3 className="border-b border-line pb-3 text-sm font-semibold">Auditoría de Transacciones</h3>
 
                  <div className="grid gap-2">
-                   {payments.map((p, idx) => <div key={p.id || idx} className={cn("flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-subtle p-3 p-2.5 mb-2 rounded-lg flex justify-between items-center", p.amount < 0 ? "border-l-4 border-l-danger" : "border-l-4 border-l-success", p.amount < 0 ? "bg-danger-soft" : "bg-subtle")}>
+                   {payments.map((p, idx) => <div key={p.id || idx} className={cn("mb-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-2.5", p.amount < 0 ? "border-l-4 border-l-danger" : "border-l-4 border-l-success", p.amount < 0 ? "bg-danger-soft" : "bg-subtle")}>
 
                        <div className="min-w-0 text-sm">
                          <strong className={cn("block", p.amount < 0 ? "text-danger" : "text-ink")}>

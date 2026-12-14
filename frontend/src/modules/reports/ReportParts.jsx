@@ -27,7 +27,7 @@ const formatChartMoney = (amount = 0) => Number(amount).toLocaleString('en-US', 
 
 export function ReportPanel({ title, headingId, icon: Icon, children }) {
   return <Card aria-labelledby={headingId} className={cn('overflow-hidden p-0 hover:border-stellar/35 focus-within:border-stellar/45 sm:p-0', panelFeedback)}>
-    <div className="flex items-center gap-2 bg-linear-to-r from-stellar to-stellar/90 px-4 py-3 text-white">
+    <div className="flex items-center gap-2 bg-linear-to-r from-universe to-stellar px-4 py-3 text-white">
       {createElement(Icon, { 'aria-hidden': true, className: 'size-5 shrink-0' })}
       <h2 id={headingId} className="font-bold">{title}</h2>
     </div>
@@ -41,7 +41,7 @@ export function ChannelBreakdown({ channels, formatMoney }) {
     <div className="space-y-3 p-3 sm:p-4">
       <table className="w-full table-fixed text-xs sm:text-sm">
         <caption className="sr-only">Cobros, contramovimientos y neto contable del período</caption>
-        <thead className="border-b border-line text-muted">
+        <thead className="border-b border-line bg-indigo-soft text-brand-deep">
           <tr>
             <th scope="col" className="w-[44%] py-2 pr-2 text-left font-semibold">Concepto</th>
             {entries.map(([key, label]) => <th key={key} scope="col" className="px-1 py-2 text-right font-semibold sm:px-2">{label}</th>)}
@@ -123,7 +123,7 @@ export const ChartColumn = memo(({
       </span>
 
       <div className="flex w-full flex-1 items-end overflow-hidden rounded-t-lg bg-stellar-soft/45" aria-hidden="true">
-        {!isZero && <div className={cn('w-full rounded-t-lg', numVentas < 0 ? 'bg-danger' : 'bg-stellar')} style={{
+        {!isZero && <div className={cn('w-full rounded-t-lg', numVentas < 0 ? 'bg-danger' : 'bg-linear-to-t from-stellar to-primary')} style={{
         height: `${heightPercentage}%`
       }} />}
       </div>

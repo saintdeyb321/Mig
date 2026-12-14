@@ -76,11 +76,11 @@ const ContractCard = memo(({
     : criticalDebt ? 'border-danger/20 bg-danger-soft text-danger' : 'border-warning/20 bg-warning-soft text-warning';
   return <Card as="article" className={cn(
     'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 border-t-4 bg-linear-to-br from-panel via-panel p-3 hover:shadow-md focus-within:border-primary/35 motion-safe:transition-[border-color,box-shadow] sm:p-4',
-    isCancelled || criticalDebt ? 'border-t-danger/55 to-danger-soft/40' : 'border-t-primary/40 to-primary-soft/40',
+    isCancelled || criticalDebt ? 'border-t-danger/70 to-danger-soft/40' : 'border-t-primary/70 to-primary-soft/55',
   )}>
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
-        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl border border-primary/15 bg-primary-soft text-lg font-extrabold text-primary">{contract.clientName.charAt(0).toUpperCase()}</span>
+        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl border border-primary/30 bg-linear-to-br from-primary-soft to-accent-soft text-lg font-extrabold text-primary">{contract.clientName.charAt(0).toUpperCase()}</span>
         <div className="min-w-0">
           <h2 className="text-base font-extrabold text-brand-deep wrap-anywhere sm:text-lg">{contract.clientName}</h2>
           {contract.clientPhone && <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted"><Phone aria-hidden="true" className="size-3 shrink-0" /><span className="min-w-0 wrap-anywhere">{contract.clientPhone}</span></p>}

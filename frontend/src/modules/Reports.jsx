@@ -43,7 +43,7 @@ export default function Reports({
   if (isLoading) {
     return <LoadingState variant="module">Generando reportes…</LoadingState>;
   }
-  const header = <PageHeader title="Dashboard gerencial" icon={ChartNoAxesCombined} className="border-t-stellar/70 p-3 sm:p-3" actions={
+  const header = <PageHeader title="Dashboard gerencial" icon={ChartNoAxesCombined} className="border-t-stellar/80 to-stellar-soft/70 p-3 sm:p-3" actions={
       <div className="segmented-control grid w-full grid-cols-2 sm:flex sm:w-auto" role="group" aria-label="Período del reporte">
         {Object.entries(TIME_FILTERS).map(([key, label]) => <Button key={key} type="button" size="sm"
           onClick={() => setTimeFilter(key)} aria-pressed={timeFilter === key} variant={timeFilter === key ? 'primary' : 'ghost'}>

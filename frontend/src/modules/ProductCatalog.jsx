@@ -38,7 +38,7 @@ const ProductCard = memo(({
   const stockClass = "rounded-md px-2 py-1 text-xs font-semibold " + (isAgotado ? "bg-danger-soft text-danger" : isPoco ? "bg-warning-soft text-warning" : "bg-subtle text-muted");
   const stockText = isAgotado ? 'AGOTADO' : isPoco ? `¡Solo ${currentStock}!` : `${currentStock} disp.`;
   return <Card className={cn(cardClasses)} as="div">
-      <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-primary-soft [&>img]:size-full [&>img]:object-cover sm:size-14">
+      <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-linear-to-br from-primary-soft to-stellar-soft [&>img]:size-full [&>img]:object-cover sm:size-14">
         {p.imageUrl ? <img src={p.imageUrl} alt={p.name} loading="lazy" /> : <span className="text-xl font-bold text-primary">{p.name.charAt(0)}</span>}
       </div>
 
@@ -120,7 +120,7 @@ function ProductCatalog({
         </Button>} />
 
       <FirestoreQueryError error={catalogError} area="catalog" user={user} onRetry={retryCatalog} />
-      <div className="view-toolbar">
+      <div className="view-toolbar bg-linear-to-r from-panel to-primary-soft/45">
         <SearchField type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Buscar producto..." onClear={() => setSearchTerm('')} className="basis-full sm:basis-56" />
 
         <label className="inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-xl border border-line bg-panel px-3 text-sm font-medium text-muted focus-within:border-primary">

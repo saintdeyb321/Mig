@@ -1,6 +1,6 @@
 import { cn } from './cn';
 
-const field = 'min-h-11 w-full min-w-0 rounded-xl border border-control bg-panel px-3.5 py-2.5 text-base text-ink outline-none transition-colors duration-150 placeholder:text-muted hover:border-primary focus:bg-panel focus:border-primary focus:ring-3 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted aria-invalid:border-danger aria-invalid:ring-danger/15';
+const field = 'min-h-11 w-full min-w-0 rounded-xl border border-control bg-panel px-3.5 py-2.5 text-base text-ink transition-colors duration-150 placeholder:text-muted hover:border-primary focus:bg-panel focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted aria-invalid:border-danger';
 export function Input({ className, type = 'text', ref, ...props }) {
   return <input ref={ref} type={type} className={cn(['checkbox', 'radio'].includes(type) ? 'size-5 shrink-0 accent-primary' : field, className)} {...props} />;
 }

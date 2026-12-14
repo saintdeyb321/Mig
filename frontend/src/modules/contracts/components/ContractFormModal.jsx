@@ -201,7 +201,7 @@ const ContractFormModal = ({
                 <FormField label="Descripción exacta" required>
                   <Textarea name="details" value={formData.details} onChange={handleChange} required disabled={isProcessing} className="min-h-32" placeholder="Ej: Torta de chocolate, 2 pisos, relleno de fresa…" />
                 </FormField>
-                <div className="@container min-w-0 space-y-2.5 rounded-2xl border border-accent/20 bg-linear-to-br from-panel to-accent-soft/65 p-3">
+                <div className="@container min-w-0 space-y-2.5 rounded-xl border border-accent/25 bg-linear-to-br from-panel to-accent-soft/65 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-brand-deep">
                     <span className="flex items-center gap-2"><Images aria-hidden="true" className="size-4 text-accent" />Fotos de referencia</span>
                     <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent tabular-nums">

@@ -21,7 +21,7 @@ const BottomNav = memo(({ current, setCurrent, user, isDesktop }) => {
     return <button key={id} type="button" aria-label={!isDesktop && id === 'pos' ? 'POS · Punto de venta' : label} aria-current={active ? 'page' : undefined} onClick={() => setCurrent(id)} title={label}
       className={cn('group flex min-h-11 min-w-0 items-center rounded-xl font-medium focus-visible:outline-2 focus-visible:outline-focus motion-safe:transition-colors',
         isDesktop ? 'gap-2.5 border px-2.5 py-1.5 text-sm focus-visible:outline-sidebar-glow' : 'flex-col justify-center gap-0.5 border px-0.5 py-1.5 text-xs leading-tight outline-offset-[-3px]',
-        isDesktop && (active ? 'border-white/25 bg-white/12 font-semibold text-white' : 'border-transparent text-sidebar-muted hover:bg-white/7 hover:text-white'),
+        isDesktop && (active ? 'border-sidebar-active-line bg-sidebar-active font-semibold text-white' : 'border-transparent text-sidebar-muted hover:bg-white/7 hover:text-white'),
         !isDesktop && (active ? 'border-sidebar-active-line bg-sidebar-active font-semibold text-white' : 'border-transparent text-sidebar-muted hover:bg-white/10 hover:text-white'))}>
       <span className={cn('grid shrink-0 place-items-center', isDesktop ? 'size-8 rounded-lg' : 'h-6 min-w-8 rounded-full',
         isDesktop && (active ? 'bg-white/15 text-white' : 'bg-white/6 text-sidebar-muted group-hover:text-white'),

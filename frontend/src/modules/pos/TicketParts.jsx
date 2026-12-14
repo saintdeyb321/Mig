@@ -107,7 +107,7 @@ export function Ticket({ cart, total, onQty, onRemove, isProcessing, children, a
   }, []);
   useLayoutEffect(() => { revealPaymentFocus(paymentRef.current); });
   return <Card className={cn('pos-ticket flex min-h-0 flex-col overflow-hidden p-0 sm:p-0', drawer && 'pos-ticket-drawer')}>
-    <header className="pos-ticket-heading flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-primary/20 bg-primary-soft px-3.5 py-2">
+    <header className="pos-ticket-heading flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-primary/30 bg-linear-to-r from-primary-soft to-stellar-soft px-3.5 py-2 text-brand-deep">
       <h2 className="flex min-w-0 items-center gap-2 text-sm font-extrabold text-brand-deep">
         <span className="pos-ticket-heading-icon flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary/15 bg-panel text-primary"><ReceiptText aria-hidden="true" className="size-4" /></span>
         Ticket de venta

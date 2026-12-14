@@ -36,7 +36,7 @@ function Pickups({ user, branchId, branches }) {
 export default function ContractPickupPanel({ user, branchId, branches }) {
   const [open, setOpen] = useState(false);
   const online = useNetworkStatus();
-  return <details onToggle={event => setOpen(event.currentTarget.open)} className="rounded-xl border border-primary/20 bg-panel px-4 text-sm">
+  return <details onToggle={event => setOpen(event.currentTarget.open)} className="rounded-xl border border-stellar/30 bg-stellar-soft/50 px-4 text-sm">
     <summary className="cursor-pointer py-3 font-bold text-brand-deep">Recojos de otras sedes</summary>
     {open && <div className="space-y-2 pb-4">{online
       ? <Pickups key={JSON.stringify([user.uid, user.businessId, branchId])} user={user} branchId={branchId} branches={branches} />

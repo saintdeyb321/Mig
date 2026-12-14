@@ -23,7 +23,7 @@ export function ClientCard({ license, canOperate, onRenew, onQuota, onExport, on
   };
   const owner = contact && [contact.ownerFirstName, contact.ownerLastName].filter(Boolean).join(' ');
 
-  return <Card as="article" className="grid content-start gap-3 border-t-2 border-t-primary/60 p-4 sm:p-4">
+  return <Card as="article" className="grid content-start gap-3 border-t-4 border-t-primary/75 bg-linear-to-br from-panel via-panel to-indigo-soft/50 p-4 sm:p-4">
     <header className="flex flex-wrap items-start justify-between gap-2">
       <h2 className="min-w-0 text-lg font-extrabold text-brand-deep">{license.businessName}</h2>
       <Badge variant={status === 'Activa' ? 'success' : status === 'Suspendida' ? 'danger' : 'warning'}>{status}</Badge>
@@ -43,7 +43,7 @@ export function ClientCard({ license, canOperate, onRenew, onQuota, onExport, on
       <Button size="sm" variant="ghost" disabled={!canOperate} onClick={() => onExport(license)}><Download aria-hidden="true" />Descargar datos</Button>
       <Button size="sm" variant="ghost" onClick={() => onOffboard(license)}>Solicitud de baja</Button>
     </div>
-    <details className="rounded-xl border border-line bg-canvas px-3">
+    <details className="rounded-xl border border-line bg-panel px-3 open:border-primary/35">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-brand-deep"><Ellipsis aria-hidden="true" className="size-4" />Contacto y opciones de licencia</summary>
       <div className="grid gap-2 border-t border-line py-3 text-sm">
         {contact && !contact.loading && !contact.error && canOperate && <div role="status" className="wrap-anywhere">

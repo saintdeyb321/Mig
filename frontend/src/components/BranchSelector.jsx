@@ -11,7 +11,7 @@ export function BranchSelectControl({ branches, value, onChange, dark = false, c
   const selected = waiting ? '' : selectedBranch?.id ?? 'global';
   const branchLabel = branch => branch.name?.trim() || `Sede ${branch.id}`;
   const message = !waiting && !active.length ? 'No hay sedes operativas disponibles.' : notice || (unavailable && !waiting ? 'Sede no disponible. Se muestra la vista global de consulta.' : null);
-  const select = <Select aria-label="Seleccionar sucursal" value={selected} disabled={waiting} style={{ colorScheme: dark ? 'dark' : 'light' }} onChange={event => onChange(event.target.value)} className={cn('min-h-11 py-2', dark && 'border-sidebar-muted bg-sidebar text-white focus:bg-sidebar focus:text-white focus-visible:outline-sidebar-glow disabled:bg-sidebar disabled:text-sidebar-muted [&>option]:bg-sidebar [&>option]:text-white')}>
+  const select = <Select aria-label="Seleccionar sucursal" value={selected} disabled={waiting} style={{ colorScheme: dark ? 'dark' : 'light' }} onChange={event => onChange(event.target.value)} className={cn('min-h-11 py-2', dark && 'border-sidebar-active-line bg-sidebar text-white hover:border-sidebar-glow focus:bg-sidebar focus:text-white focus-visible:outline-sidebar-glow disabled:bg-sidebar disabled:text-sidebar-muted [&>option]:bg-sidebar [&>option]:text-white')}>
     {waiting && <option value="">Cargando sedes…</option>}
     <option value="global">Vista global · solo lectura</option>
     {active.map(branch => <option key={branch.id} value={branch.id}>{branchLabel(branch)}</option>)}

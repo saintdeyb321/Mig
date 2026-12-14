@@ -38,7 +38,7 @@ export function CashCountSummary({ summary }) {
         <dt className="text-xs font-semibold text-stellar">Referencia calculada</dt>
         <dd className="mt-1 text-xl font-extrabold tabular-nums">{amount(expectedAmount)}</dd>
       </div>
-      <div className="rounded-xl border border-line bg-canvas p-3">
+      <div className="rounded-xl border border-primary/25 bg-primary-soft/55 p-3">
         <dt className="text-xs font-semibold text-muted">Dinero contado</dt>
         <dd className="mt-1 text-xl font-extrabold tabular-nums">{amount(declaredAmount)}</dd>
       </div>

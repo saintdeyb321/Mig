@@ -64,7 +64,7 @@ export function SaleHistoryCard({ s, user, businessBranches, formatDate, isProce
       </div>
       <Badge variant={stateTone} className={cn('max-w-36 justify-self-end', confirmedVoid && 'uppercase')}><StateIcon aria-hidden="true" className="size-3.5" />{state}</Badge>
     </header>
-    {s.items?.length > 0 && <div className="rounded-xl border border-line bg-subtle px-2.5 pb-1">
+    {s.items?.length > 0 && <div className="rounded-xl border border-line bg-linear-to-b from-subtle to-panel px-2.5 pb-1">
       <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-line">
         <p className="text-xs font-semibold text-muted">Detalle del ticket</p>
         <Button variant="ghost" size="sm" aria-haspopup="dialog" className="min-h-9 px-1 text-xs text-primary" onClick={() => setDetail('products')}>

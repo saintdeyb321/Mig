@@ -16,9 +16,9 @@ const CategoryCard = memo(({
 
   return <Card as="div" className={cn(
     'category-card grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-l-4 p-3 sm:gap-3 sm:p-3',
-    isInactive ? 'border-l-control' : 'border-l-stellar/65'
+    isInactive ? 'border-l-control' : 'border-l-primary/70 bg-linear-to-br from-panel to-primary-soft/45'
   )}>
-    <span className={cn('category-card-icon grid size-10 place-items-center rounded-xl', isInactive ? 'bg-subtle text-muted' : 'bg-stellar-soft text-stellar')}>
+    <span className={cn('category-card-icon grid size-10 place-items-center rounded-xl', isInactive ? 'bg-subtle text-muted' : 'bg-primary-soft text-primary')}>
       <Tags aria-hidden="true" className="size-5" />
     </span>
     <div className="min-w-0 space-y-1">

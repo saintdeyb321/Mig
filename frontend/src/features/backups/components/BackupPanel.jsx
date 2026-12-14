@@ -16,7 +16,7 @@ export default function BackupPanel({ user, businessId = user?.businessId, busin
     } finally { setPassword(''); setRepeat(''); }
   };
   const valid = consent && (!encrypted || password.length >= 12 && password.length <= 1024 && password === repeat);
-  return <Card className="grid min-w-0 gap-5 border-t-2 border-t-primary text-sm leading-relaxed [&>label]:space-y-2" aria-label="Backup local Spark">
+  return <Card className="grid min-w-0 gap-5 border-t-2 border-t-primary bg-linear-to-br from-panel via-panel to-primary-soft/60 text-sm leading-relaxed [&>label]:space-y-2" aria-label="Backup local Spark">
     <h3 className="text-lg font-bold text-brand-deep">Datos de {businessName || businessId}</h3>
     <p>La lectura se limita al negocio elegido y usa un permiso de 10 minutos. El archivo excluye cuentas Authentication, credenciales, Storage y archivos de otros dispositivos.</p>
     <label className="text-sm leading-relaxed">Límite total de documentos Firestore <Select value={maxRecords} disabled={backup.busy} onChange={event => setMaxRecords(Number(event.target.value))}>

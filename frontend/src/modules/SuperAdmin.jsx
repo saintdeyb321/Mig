@@ -50,7 +50,7 @@ function AdminWorkspace({ user }) {
   return <section className="workspace-page max-w-6xl" aria-label="Administración de plataforma">
     <PageHeader title="Negocios" icon={ShieldCheck} eyebrow="Administración · Firebase Spark"
       actions={<Button onClick={() => select('create')} disabled={!canOperate}><Plus aria-hidden="true" />Agregar negocio</Button>} />
-    <div className="grid gap-3 rounded-2xl border border-line bg-panel p-3">
+    <div className="grid gap-3 rounded-card border border-line bg-linear-to-r from-panel to-primary-soft/60 p-3 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
         <SearchField value={admin.searchTerm} onChange={event => admin.setSearchTerm(event.target.value)} onClear={() => admin.setSearchTerm('')}
           label="Buscar por nombre en los negocios cargados" placeholder="Buscar por nombre" className="min-w-0 flex-1 basis-48" />

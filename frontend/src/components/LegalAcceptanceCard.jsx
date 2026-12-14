@@ -6,7 +6,7 @@ import LegalConfirmation from './LegalConfirmation';
 export default function LegalAcceptanceCard({ user, onLogout }) {
   const { isAccepting, handleAccept, error } = useAcceptTerms(user);
   return <main className="nebula-brand flex min-h-dvh items-center justify-center p-4">
-    <Card className="w-full max-w-lg space-y-4">
+    <Card className="nebula-light w-full max-w-lg space-y-4 border-sidebar-active-line/55 shadow-float">
       <h1 className="text-xl font-extrabold text-brand-deep">Antes de continuar</h1>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <LegalConfirmation needsPrivacy={requiresVersionedAcceptance(user)} onConfirm={handleAccept}

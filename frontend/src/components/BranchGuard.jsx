@@ -52,7 +52,7 @@ export default function BranchGuard({
   // 🚨 LA BARRERA DE SUCURSAL INACTIVA
   if (isBlocked && (!assisted || myBranch)) {
     return <FullscreenState>
-        <Card className="grid w-full max-w-lg gap-4 p-6 text-center" as="div">
+        <Card className="nebula-light grid w-full max-w-lg gap-4 border-sidebar-active-line/55 bg-linear-to-b from-panel to-primary-soft/55 p-6 text-center shadow-float" as="div">
           <div className="flex justify-center text-4xl mb-2.5">
             🔒
           </div>
