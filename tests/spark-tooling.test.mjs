@@ -1,22 +1,46 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { readFileSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { releaseConfig } from '../scripts/release.mjs';
 import { environmentFor, hostingHeaders } from '../frontend/src/config/environments.js';
 
 const require = createRequire(import.meta.url);
+it('keeps tar creation and filtered extraction compatible with the CLI consumers', async () => {
+  const cliTar = createRequire(require.resolve('firebase-tools/package.json'))('tar');
+  const nodeGypTar = createRequire(require.resolve('node-gyp/package.json'))('tar');
+  const directory = await mkdtemp(join(tmpdir(), 'migapos-tar-'));
+  try {
+    const source = join(directory, 'source');
+    const output = join(directory, 'output');
+    const archive = join(directory, 'source.tar.gz');
+    await mkdir(source);
+    await mkdir(output);
+    await writeFile(join(source, 'include.h'), 'local fixture');
+    await writeFile(join(source, 'skip.txt'), 'excluded fixture');
+    await cliTar.create({ gzip: true, portable: true, cwd: directory, file: archive }, ['source']);
+    await nodeGypTar.extract({ cwd: output, file: archive, strip: 1, filter: path => path.endsWith('.h') });
+    assert.equal(await readFile(join(output, 'include.h'), 'utf8'), 'local fixture');
+    await assert.rejects(readFile(join(output, 'skip.txt')), { code: 'ENOENT' });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 it('resolves the locked glob version through each overridden CLI and PWA consumer', async () => {
   for (const [folder, consumers] of [['../', ['firebase-tools', 'archiver-utils', 'exegesis', 'rimraf']],
     ['../frontend/', ['workbox-build']], ['../functions/', ['rimraf']]]) {
     const project = createRequire(new URL(folder + 'package.json', import.meta.url));
     for (const name of consumers) {
       const consumer = createRequire(project.resolve(name + '/package.json'));
-      assert.equal(consumer('glob/package.json').version, '14.0.3', name);
+      assert.equal(consumer('glob/package.json').version, '14.0.6', name);
       const glob = consumer('glob');
       const cwd = fileURLToPath(new URL(folder, import.meta.url));
       assert.deepEqual(glob.sync('package.json', { cwd, nodir: true }), ['package.json'], name);
